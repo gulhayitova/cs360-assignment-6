@@ -25,6 +25,26 @@ function statusLabel(st) {
   return "Open";
 }
 
+const STATUSES = ["open", "in-progress", "blocked", "review", "done"];
+
+function countByStatus(requests) {
+  const counts = Object.fromEntries(STATUSES.map((status) => [status, 0]));
+
+  for (const request of requests) {
+    if (Object.hasOwn(counts, request.status)) {
+      counts[request.status] += 1;
+    }
+  }
+
+  return counts;
+}
+
+function countOverdue(requests, nowText) {
+  return requests.filter((request) =>
+    isOverdueFor(request.createdAt, nowText, request.status),
+  ).length;
+}
+
 export function buildMaintenanceReport(requests, nowText) {
   if (!Array.isArray(requests)) {
     throw new TypeError("requests must be an array");
@@ -32,12 +52,6 @@ export function buildMaintenanceReport(requests, nowText) {
 
   const d = [];
   let n = 0;
-  let open = 0;
-  let inProgress = 0;
-  let blocked = 0;
-  let review = 0;
-  let done = 0;
-  let overdue = 0;
 
   for (const item of requests) {
     const age = hoursSince(item.createdAt, nowText);
@@ -46,21 +60,6 @@ export function buildMaintenanceReport(requests, nowText) {
     }
 
     n += 1;
-    if (item.status === "open") {
-      open += 1;
-    } else if (item.status === "in-progress") {
-      inProgress += 1;
-    } else if (item.status === "blocked") {
-      blocked += 1;
-    } else if (item.status === "review") {
-      review += 1;
-    } else if (item.status === "done") {
-      done += 1;
-    }
-
-    if (isOverdueFor(item.createdAt, nowText, item.status)) {
-      overdue += 1;
-    }
 
     let x;
     if (item.impact === "high") {
@@ -83,6 +82,9 @@ export function buildMaintenanceReport(requests, nowText) {
     });
   }
 
+  const counts = countByStatus(requests);
+  const overdue = countOverdue(requests, nowText);
+
   d.sort((left, right) => {
     if (left.priorityRank !== right.priorityRank) {
       return right.priorityRank - left.priorityRank;
@@ -95,11 +97,11 @@ export function buildMaintenanceReport(requests, nowText) {
 
   let reportText = "MAINTENANCE REPORT\n";
   reportText += `Total: ${n}\n`;
-  reportText += `Open: ${open}\n`;
-  reportText += `In progress: ${inProgress}\n`;
-  reportText += `Blocked: ${blocked}\n`;
-  reportText += `Review: ${review}\n`;
-  reportText += `Done: ${done}\n`;
+  reportText += `Open: ${counts.open}\n`;
+  reportText += `In progress: ${counts["in-progress"]}\n`;
+  reportText += `Blocked: ${counts.blocked}\n`;
+  reportText += `Review: ${counts.review}\n`;
+  reportText += `Done: ${counts.done}\n`;
   reportText += `Overdue: ${overdue}\n`;
   reportText += "--\n";
 
