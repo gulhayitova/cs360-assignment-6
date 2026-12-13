@@ -8,6 +8,11 @@ export const OVERDUE_AFTER_HOURS = 24;
 export const HIGH_PRIORITY_AGE_HOURS = 72;
 export const MEDIUM_PRIORITY_AGE_HOURS = 24;
 
+export const IMPACT = Object.freeze({
+    HIGH: "high",
+    MEDIUM: "medium",
+  });
+
 export const PRIORITY = Object.freeze({
   HIGH: "HIGH",
   MEDIUM: "MEDIUM",
@@ -55,3 +60,14 @@ export const REPORT_LABELS = Object.freeze({
   separator: "--",
   columnSeparator: " | ",
 });
+
+
+// Named priority predicates: a request is HIGH if it has high impact or has
+// waited long enough; otherwise MEDIUM under the matching rule; otherwise LOW.
+export function isHighPriority(impact, ageHours) {
+    return impact === IMPACT.HIGH || ageHours >= HIGH_PRIORITY_AGE_HOURS;
+  }
+  
+  export function isMediumPriority(impact, ageHours) {
+    return impact === IMPACT.MEDIUM || ageHours >= MEDIUM_PRIORITY_AGE_HOURS;
+  }
