@@ -45,43 +45,47 @@ function countOverdue(requests, nowText) {
   ).length;
 }
 
+function priorityFor(impact, age) {
+  if (impact === "high" || age >= 72) {
+    return "HIGH";
+  }
+  if (impact === "medium" || age >= 24) {
+    return "MEDIUM";
+  }
+  return "LOW";
+}
+
+function priorityRankOf(priority) {
+  if (priority === "HIGH") {
+    return 3;
+  }
+  return priority === "MEDIUM" ? 2 : 1;
+}
+
+function toReportRow(item, nowText) {
+  const age = hoursSince(item.createdAt, nowText);
+  if (Number.isNaN(age)) {
+    throw new Error(`Invalid date in request ${item.id}`);
+  }
+
+  const priority = priorityFor(item.impact, age);
+  return {
+    id: item.id,
+    priority,
+    priorityRank: priorityRankOf(priority),
+    age,
+    status: item.status,
+    title: item.title,
+  };
+}
+
 export function buildMaintenanceReport(requests, nowText) {
   if (!Array.isArray(requests)) {
     throw new TypeError("requests must be an array");
   }
 
-  const d = [];
-  let n = 0;
-
-  for (const item of requests) {
-    const age = hoursSince(item.createdAt, nowText);
-    if (Number.isNaN(age)) {
-      throw new Error(`Invalid date in request ${item.id}`);
-    }
-
-    n += 1;
-
-    let x;
-    if (item.impact === "high") {
-      x = "HIGH";
-    } else if (age >= 72) {
-      x = "HIGH";
-    } else if (item.impact === "medium" || age >= 24) {
-      x = "MEDIUM";
-    } else {
-      x = "LOW";
-    }
-
-    d.push({
-      id: item.id,
-      priority: x,
-      priorityRank: x === "HIGH" ? 3 : x === "MEDIUM" ? 2 : 1,
-      age,
-      status: item.status,
-      title: item.title,
-    });
-  }
-
+  const d = Array.from(requests, (item) => toReportRow(item, nowText));
+  const n = d.length;
   const counts = countByStatus(requests);
   const overdue = countOverdue(requests, nowText);
 
