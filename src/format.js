@@ -1,4 +1,4 @@
-const MS_PER_HOUR = 3600000;
+import { MS_PER_HOUR } from "./policy.js";
 
 // Shared date logic: the single place that parses both timestamps.
 // Returns fractional hours between them, or NaN when either date is invalid.
