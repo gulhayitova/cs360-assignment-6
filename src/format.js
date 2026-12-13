@@ -1,12 +1,16 @@
-export function hoursSince(createdAt, nowText) {
-  const then = new Date(createdAt);
+const MS_PER_HOUR = 3600000;
+
+// Shared date logic: the single place that parses both timestamps.
+// Returns fractional hours between them, or NaN when either date is invalid.
+export function elapsedHours(createdAt, nowText) {
+  const created = new Date(createdAt);
   const now = new Date(nowText);
 
-  if (Number.isNaN(then.getTime()) || Number.isNaN(now.getTime())) {
-    return Number.NaN;
-  }
+  return (now.getTime() - created.getTime()) / MS_PER_HOUR;
+}
 
-  return Math.max(0, Math.floor((now.getTime() - then.getTime()) / 3600000));
+export function hoursSince(createdAt, nowText) {
+  return Math.max(0, Math.floor(elapsedHours(createdAt, nowText)));
 }
 
 export function formatAge(hours) {
