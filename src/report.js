@@ -79,6 +79,20 @@ function toReportRow(item, nowText) {
   };
 }
 
+function compareRows(left, right) {
+  if (left.priorityRank !== right.priorityRank) {
+    return right.priorityRank - left.priorityRank;
+  }
+  if (left.age !== right.age) {
+    return right.age - left.age;
+  }
+  return statusRank[left.status] - statusRank[right.status];
+}
+
+function sortRows(rows) {
+  return [...rows].sort(compareRows);
+}
+
 export function buildMaintenanceReport(requests, nowText) {
   if (!Array.isArray(requests)) {
     throw new TypeError("requests must be an array");
@@ -89,15 +103,7 @@ export function buildMaintenanceReport(requests, nowText) {
   const counts = countByStatus(requests);
   const overdue = countOverdue(requests, nowText);
 
-  d.sort((left, right) => {
-    if (left.priorityRank !== right.priorityRank) {
-      return right.priorityRank - left.priorityRank;
-    }
-    if (left.age !== right.age) {
-      return right.age - left.age;
-    }
-    return statusRank[left.status] - statusRank[right.status];
-  });
+  const rows = sortRows(d);
 
   let reportText = "MAINTENANCE REPORT\n";
   reportText += `Total: ${n}\n`;
@@ -109,7 +115,7 @@ export function buildMaintenanceReport(requests, nowText) {
   reportText += `Overdue: ${overdue}\n`;
   reportText += "--\n";
 
-  for (const item of d) {
+  for (const item of rows) {
     reportText += [
       item.id,
       item.priority,
