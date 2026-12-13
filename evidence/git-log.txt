@@ -1,0 +1,9 @@
+﻿027d21f Starter code
+e7c144f Add baseline lint, test and CLI evidence
+8000a4b RF-01: replace duplicated date logic with shared elapsedHours helper
+fd7b36e RF-02a: extract status and overdue counting
+f10897f RF-02b: extract priority classification and report-row building
+de32868 RF-02c: extract report-row sorting
+9d3ffc7 RF-02d: extract report formatting; buildMaintenanceReport is now an orchestrator
+d26d1ee RF-03: move thresholds, ranks and labels into src/policy.js
+15776bd RF-04: domain names and named priority predicates
